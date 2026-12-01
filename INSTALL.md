@@ -278,6 +278,11 @@ config does not set it. Mnemosyne stays at 0.7.7.
 Hermes v0.23.4 needs no changes to Caduceus settings or data. The config
 stays at version 54 and Mnemosyne stays at 0.7.7.
 
+Hermes v0.23.5 needs no changes to Caduceus settings or data. The config
+stays at version 54 and Mnemosyne stays at 0.7.7. On every start, Hermes now
+first checks the plugin catalog for default plugins before starting its
+services. Caduceus installs none, and the check takes well under a second.
+
 To move Mnemosyne to a new catalog pin, change `MNEMOSYNE_COMMIT` in
 `versions.env` and run `docker compose up -d`. `hermes-init` reinstalls the
 plugin at the new commit. Mnemosyne migrates its database on first open.
