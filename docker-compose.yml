@@ -48,6 +48,9 @@ x-hermes-volumes: &hermes-volumes
   # kept in sync by the obsidian-sync service.
   - "${OBSIDIAN_VAULT_DIR:-./data/obsidian}:/opt/vault"
   - ./docker/hermes:/opt/caduceus/hermes:ro
+  # s6-overlay runs this as root on every container start, before any Hermes
+  # service, to clear a gateway control socket an earlier container left.
+  - ./docker/hermes/clear-stale-control-socket.py:/etc/cont-init.d/00-caduceus-clear-stale-control-socket:ro
 
 x-host-gateway: &host-gateway
   extra_hosts:
