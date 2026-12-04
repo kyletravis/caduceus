@@ -216,9 +216,8 @@ apply() {  # apply DIR PATCH
 say "==> Upstream sources (vendor/)"
 mkdir -p vendor
 fetch hermes-agent "$HERMES_REPO"    "$HERMES_REF"    "$HERMES_COMMIT" \
-  patches/hermes-mnemosyne-dependencies.patch patches/hermes-control-socket-mode.patch
+  patches/hermes-mnemosyne-dependencies.patch
 apply vendor/hermes-agent patches/hermes-mnemosyne-dependencies.patch
-apply vendor/hermes-agent patches/hermes-control-socket-mode.patch
 sh docker/hermes/write-build-stamp.sh vendor/hermes-agent "$HERMES_REF"
 
 # ---------------------------------------------------------------------------

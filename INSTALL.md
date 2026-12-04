@@ -283,6 +283,16 @@ stays at version 54 and Mnemosyne stays at 0.7.7. On every start, Hermes now
 first checks the plugin catalog for default plugins before starting its
 services. Caduceus installs none, and the check takes well under a second.
 
+Hermes v0.23.6 migrates the config to version 56 and the state database to
+schema 34 on first start, and saves the old config and `.env` under
+`data/hermes/backups/config/`. Sessions, cron jobs and memories carry over.
+Going back to v0.23.5 means restoring a backup taken before the upgrade. The
+Feishu / Lark, QQ Bot, DingTalk and Weixin platforms are now plugins, and the
+ByteRover and RetainDB memory providers are gone; Caduceus uses none of them.
+Mnemosyne stays at 0.7.7. Hermes now keeps its gateway control socket private
+on a Docker Desktop bind mount by itself, so Caduceus no longer patches it;
+`bin/setup` removes the old patch from `vendor/`.
+
 To move Mnemosyne to a new catalog pin, change `MNEMOSYNE_COMMIT` in
 `versions.env` and run `docker compose up -d`. `hermes-init` reinstalls the
 plugin at the new commit. Mnemosyne migrates its database on first open.

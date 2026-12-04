@@ -50,13 +50,13 @@ class _Blocked(Exception):
 
 
 def _is_interrupted() -> bool:
-    from tools.interrupt import is_interrupted
+    from tools.context import is_interrupted
     return is_interrupted()
 
 
 def _policy_block(url: str) -> Optional[str]:
     """Hermes's SSRF and website-blocklist verdict for *url* (blocking DNS)."""
-    from tools.url_safety import is_safe_url
+    from utils.url_safety import is_safe_url
     from tools.website_policy import check_website_access
 
     if not is_safe_url(url):

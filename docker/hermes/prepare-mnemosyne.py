@@ -2,12 +2,20 @@
 import subprocess
 import sys
 
-from hermes_cli.memory_provider_migration import configured_provider, provider_present
+from hermes_cli.memory_provider_migration import provider_present
 from hermes_cli.plugins_cmd_git import _read_install_metadata
 from hermes_constants import get_hermes_home
+from pm.plugins_state import read_home_selection
 
 
 NAME = "mnemosyne"
+
+
+def configured_provider(home) -> str:
+    """``memory.provider`` of *home*'s config.yaml, or ``""``. Hermes v0.23.6 dropped its own
+    helper of this name; this reads the same public selection reader it used."""
+    memory = (read_home_selection(home) or {}).get("memory") or {}
+    return str(memory.get("provider") or "").strip()
 
 
 def main(revision: str) -> None:
