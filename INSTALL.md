@@ -293,6 +293,22 @@ Mnemosyne stays at 0.7.7. Hermes now keeps its gateway control socket private
 on a Docker Desktop bind mount by itself, so Caduceus no longer patches it;
 `bin/setup` removes the old patch from `vendor/`.
 
+Hermes v1.0.0 migrates the config to version 57 and the state database to
+schema 35 on first start, again saving the old config and `.env` under
+`data/hermes/backups/config/`. Sessions, messages, cron jobs and memories carry
+over. Going back to v0.23.6 means restoring a backup taken before the upgrade.
+The first start also re-owns, once, any files under `data/hermes` still owned
+by the image's build user, then records that in
+`data/hermes/.hermes-uid-remap`; Hermes no longer has `usermod` walk the whole
+data folder on every start. On first start and on each upgrade Hermes installs
+the catalog's default plugins (google, the Hermes Mobile connector, QQ Bot and
+Weixin) into each profile, unless you removed them; the platforms stay idle
+without credentials. The supervised dashboard's chats now run in the gateway,
+and unattended turns (cron, webhooks) refuse merges, releases and pushes to
+`main`. Subagents no longer have a step limit unless
+`delegation.max_iterations` is set. Mnemosyne stays at 0.7.7, still the catalog
+pin.
+
 To move Mnemosyne to a new catalog pin, change `MNEMOSYNE_COMMIT` in
 `versions.env` and run `docker compose up -d`. `hermes-init` reinstalls the
 plugin at the new commit. Mnemosyne migrates its database on first open.
