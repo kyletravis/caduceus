@@ -26,6 +26,7 @@ echo "Health checks:"
 check "Hermes API" "http://127.0.0.1:$(port API_SERVER_PORT 8642)/v1/models" \
   -H "Authorization: Bearer $(env_get API_SERVER_KEY)"
 check "Dashboard" "http://127.0.0.1:$(port DASHBOARD_PORT 9119)/"
+check "Webapp"    "http://127.0.0.1:$(port WEBAPP_PORT 9120)/"
 check "SearXNG"   "http://127.0.0.1:$(port SEARXNG_PORT 8088)/search?q=test&format=json"
 
 # The model server runs on the host, so probe it from the host side.

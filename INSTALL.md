@@ -80,8 +80,9 @@ docker compose logs -f hermes-init
 ```
 
 The gateway and dashboard run as two supervised processes in one long-running
-`hermes` container. The API remains on port 8642 and the dashboard on port 9119;
-`docker compose logs -f hermes` shows both processes.
+`hermes` container. The API is on port 8642, the Webapp (served by the gateway)
+on port 9120 and the classic dashboard on port 9119; `docker compose logs -f
+hermes` shows both processes.
 
 Dependencies live in the shared `hermes-dependencies` Docker volume. This keeps
 Linux filenames and permissions intact on macOS and Windows. Conversations,
@@ -136,7 +137,7 @@ curl -s http://127.0.0.1:8642/v1/chat/completions \
   -d '{"model":"hermes-agent","messages":[{"role":"user","content":"Search the web for today'\''s top science story and summarize it with sources."}]}'
 ```
 
-Or open the dashboard at <http://127.0.0.1:9119> and sign in with `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` from `.env`. The dashboard can run commands on the server, so keep it on localhost. For remote use, reach it through an SSH tunnel: `ssh -N -L 9119:localhost:9119 you@server`.
+Or open the Webapp at <http://127.0.0.1:9120> and sign in with `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` from `.env`. The classic dashboard is still at <http://127.0.0.1:9119> with the same login. Both can run commands on the server, so keep them on localhost. For remote use, reach them through an SSH tunnel: `ssh -N -L 9120:localhost:9120 you@server`.
 
 `docker compose exec hermes hermes doctor` gives a detailed self-check.
 
@@ -182,8 +183,8 @@ bin/setup --instance dana
 Compose scopes containers, volumes, networks and the built images
 (`dana-hermes:local`, `dana-obsidian-sync:local`) by this name, so instances
 never share state. Setup refuses a name that another checkout already uses.
-When setup creates `.env`, it moves `API_SERVER_PORT`, `DASHBOARD_PORT` and
-`SEARXNG_PORT` past any port already used by a listener or by another
+When setup creates `.env`, it moves `API_SERVER_PORT`, `DASHBOARD_PORT`,
+`WEBAPP_PORT` and `SEARXNG_PORT` past any port already used by a listener or by another
 container, including stopped ones, and prints the ports it chose. Then
 configure, build and start the new checkout as in steps 4 and 5. Every
 command, including `bin/status` and `bin/cleanup`, acts only on the instance
@@ -206,11 +207,12 @@ Run every checkout as the same host user: Docker Desktop runs one engine per
 user account. That user can read every instance's data, so whoever administers
 the machine can see every instance's conversations.
 
-The dashboard stays bound to localhost. To use an instance from another
-computer, open an SSH tunnel to that instance's `DASHBOARD_PORT`, for example:
+The Webapp and dashboard stay bound to localhost. To use an instance from
+another computer, open an SSH tunnel to that instance's `WEBAPP_PORT` (or
+`DASHBOARD_PORT`), for example:
 
 ```bash
-ssh -N -L 9119:localhost:9129 you@server    # then open http://127.0.0.1:9119
+ssh -N -L 9120:localhost:9130 you@server    # then open http://127.0.0.1:9120
 ```
 
 Existing single-instance installs keep working unchanged. Without
@@ -309,6 +311,14 @@ and unattended turns (cron, webhooks) refuse merges, releases and pushes to
 `delegation.max_iterations` is set. Mnemosyne stays at 0.7.7, still the catalog
 pin.
 
+Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
+default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
+`config.yaml`, because the gateway's default `127.0.0.1` cannot be reached
+through a published port, and turns the Webapp on unless `webapp.enabled` is
+`false`. It signs in with the dashboard login. For an existing `.env`, re-run
+`bin/setup` to add `WEBAPP_PORT`: setup takes the first free port after
+`DASHBOARD_PORT`.
+
 To move Mnemosyne to a new catalog pin, change `MNEMOSYNE_COMMIT` in
 `versions.env` and run `docker compose up -d`. `hermes-init` reinstalls the
 plugin at the new commit. Mnemosyne migrates its database on first open.
@@ -373,7 +383,7 @@ projects. The script uses this checkout's `docker-compose.yml` and resolves
 | `bin/status` says Models FAILED | The model server is down, or unreachable from Docker. On Linux, see the `OLLAMA_HOST` note in step 2. Some servers accept loopback connections only; containers reach the host as `host.docker.internal`, which must be allowed. |
 | A page comes back as `Prove your humanity` or a similar challenge | The site blocks automated browsers. Iris does not solve CAPTCHAs. Use a different source for that page. |
 | `hermes-init` prints `Keeping user-managed Iris plugin` | `data/hermes/plugins/web/iris` exists but was not installed by Caduceus. Remove it and run `docker compose up -d` to use the bundled copy. |
-| `port is already allocated` on start | Another service or instance is using a port. Change `API_SERVER_PORT`, `DASHBOARD_PORT` or `SEARXNG_PORT` in `.env`. |
+| `port is already allocated` on start | Another service or instance is using a port. Change `API_SERVER_PORT`, `DASHBOARD_PORT`, `WEBAPP_PORT` or `SEARXNG_PORT` in `.env`. |
 | `bin/setup` says the instance already exists in another checkout | Two checkouts would share one set of containers and volumes. Use a different name with `bin/setup --instance NAME` (step 10). |
 | `Conflict. The container name "/caduceus-hermes" is already in use` | A checkout that predates multi-instance support still uses fixed container names. Update that checkout (`git pull`, then `docker compose up -d`) or give the new one a different instance name. |
 | Matrix: bot can't read encrypted messages | Usually a second login created a new device. Make sure only one instance runs, `MATRIX_DEVICE_ID` is fixed, and `MATRIX_RECOVERY_KEY` is set. Restart `hermes`. |

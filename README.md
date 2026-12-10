@@ -10,7 +10,7 @@ Caduceus combines three open-source projects, Obsidian's official sync client an
 
 | Role | Project | What it does here |
 |---|---|---|
-| The brain | [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Conversation, planning, tool use, scheduled jobs, chat gateways (Matrix and others), web dashboard, OpenAI-compatible API |
+| The brain | [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Conversation, planning, tool use, scheduled jobs, chat gateways (Matrix and others), Webapp and classic web dashboard, OpenAI-compatible API |
 | Search | [SearXNG](https://github.com/searxng/searxng) | Private metasearch across many engines, with no tracking |
 | Reading | Iris ([`plugins/iris`](plugins/iris)) | Fetches pages and turns them into clean text, rendering script-heavy pages in a headless browser |
 | Memory | [Mnemosyne](https://github.com/mnemosyne-oss/mnemosyne) | Long-term memory of your preferences, projects and past conversations, stored locally in SQLite |
@@ -33,14 +33,15 @@ uses rolling dated builds. Source commits are pinned in `versions.env`; the
 SearXNG image is pinned in `docker-compose.yml`.
 
 The gateway and web dashboard run together in one `hermes` container, with
-Hermes's built-in supervisor managing both processes. A one-shot `hermes-init`
+Hermes's built-in supervisor managing both processes. The gateway also serves
+the Webapp, Hermes's redesigned browser interface. A one-shot `hermes-init`
 service prepares their integration dependencies before startup.
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-    you([You]) --> chat[Matrix / dashboard / API]
+    you([You]) --> chat[Matrix / Webapp / dashboard / API]
     chat --> hermes[Hermes Agent]
     hermes --> searx[SearXNG] --> web((The web))
     hermes --> iris[Iris reader] --> web

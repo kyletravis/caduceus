@@ -108,18 +108,18 @@ fi
 # A new .env gets host ports that no listener and no other container (running
 # or stopped) is using, so instances can start side by side. Existing .env
 # ports are never changed.
+reserved=" "
+if docker info >/dev/null 2>&1; then
+  reserved+="$(docker ps -aq | xargs docker inspect --format \
+    '{{range $p, $b := .HostConfig.PortBindings}}{{range $b}}{{.HostPort}} {{end}}{{end}}' \
+    2>/dev/null | tr '\n' ' ' || true)"
+fi
+port_busy() {
+  case "$reserved" in *" $1 "*) return 0 ;; esac
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
 if "$created_env"; then
-  reserved=" "
-  if docker info >/dev/null 2>&1; then
-    reserved+="$(docker ps -aq | xargs docker inspect --format \
-      '{{range $p, $b := .HostConfig.PortBindings}}{{range $b}}{{.HostPort}} {{end}}{{end}}' \
-      2>/dev/null | tr '\n' ' ' || true)"
-  fi
-  port_busy() {
-    case "$reserved" in *" $1 "*) return 0 ;; esac
-    (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
-  }
-  for key in API_SERVER_PORT DASHBOARD_PORT SEARXNG_PORT; do
+  for key in API_SERVER_PORT DASHBOARD_PORT WEBAPP_PORT SEARXNG_PORT; do
     port="$(env_get "$key")"
     start="$port"
     while port_busy "$port"; do port=$((port + 1)); done
@@ -129,6 +129,16 @@ if "$created_env"; then
       say "  $key $start is in use; using $port"
     fi
   done
+fi
+# A .env from before the Webapp has no WEBAPP_PORT: give it the first free
+# port after the dashboard's.
+if ! env_has WEBAPP_PORT; then
+  dashboard_port="$(env_get DASHBOARD_PORT | tr -dc '0-9')"
+  port=$(( ${dashboard_port:-9119} + 1 ))
+  while port_busy "$port"; do port=$((port + 1)); done
+  [ -z "$(tail -c1 .env)" ] || echo >> .env
+  printf 'WEBAPP_PORT=%s\n' "$port" >> .env
+  say "  added WEBAPP_PORT=$port"
 fi
 env_set HERMES_UID "$(id -u)"
 env_set HERMES_GID "$(id -g)"
@@ -240,6 +250,7 @@ fi
 say ""
 say "Setup complete for instance '$project'."
 say "  API        http://127.0.0.1:$(env_get API_SERVER_PORT)/v1"
+say "  Webapp     http://127.0.0.1:$(env_get WEBAPP_PORT)"
 say "  Dashboard  http://127.0.0.1:$(env_get DASHBOARD_PORT)"
 say "  SearXNG    http://127.0.0.1:$(env_get SEARXNG_PORT)"
 if [ -n "$new_dashboard_password" ]; then
