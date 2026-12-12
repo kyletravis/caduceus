@@ -311,6 +311,10 @@ and unattended turns (cron, webhooks) refuse merges, releases and pushes to
 `delegation.max_iterations` is set. Mnemosyne stays at 0.7.7, still the catalog
 pin.
 
+Hermes v1.0.2 (with v1.0.1) is a patch release: the config stays at version 57
+and the state database at schema 35, so nothing migrates and going back to
+v1.0.0 needs only the older image. Mnemosyne stays at 0.7.7.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached

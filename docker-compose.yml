@@ -160,7 +160,7 @@ services:
   # SearXNG: privacy-respecting metasearch (JSON API on :8080)
   # ==========================================================================
   searxng:
-    image: searxng/searxng:2026.12.6-410179429
+    image: searxng/searxng:2026.12.11-810901eb5
     restart: unless-stopped
     networks: [caduceus]
     depends_on:
