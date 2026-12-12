@@ -53,6 +53,12 @@ cron:
   model_provider: caduceus-local
   model: ${CADUCEUS_AGENT_MODEL}
 
+# Hermes stops a turn after 50 web searches by default. Local models doing
+# research jobs (news digests and the like) can run past that, so allow 100.
+tool_loop_guardrails:
+  loop_caps:
+    max_web_searches: 100
+
 matrix:
   # In group rooms, answer only when @mentioned (DMs always get answers).
   require_mention: true
