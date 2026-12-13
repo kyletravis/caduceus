@@ -315,6 +315,17 @@ Hermes v1.0.2 (with v1.0.1) is a patch release: the config stays at version 57
 and the state database at schema 35, so nothing migrates and going back to
 v1.0.0 needs only the older image. Mnemosyne stays at 0.7.7.
 
+Hermes v1.0.3 migrates the config to version 58 on first start, saving the old
+config under `data/hermes/backups/config/`; the state database stays at schema
+35. The only change is `voice.voice_chat_mode: chained` for a config that never
+chose a voice engine, so an upgrade never starts a paid live voice model. The
+v1.0.2 image still runs on the migrated config (it leaves a newer config as
+is), so going back needs only the older image. Compaction now writes the next
+summary in the background before it is needed (`compression.prepare_ahead:
+true`), which adds model calls in long sessions; set it to `false` to turn that
+off. A cron job whose delivery platform is not connected is now stopped before
+it calls a model. Mnemosyne stays at 0.7.7.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached
