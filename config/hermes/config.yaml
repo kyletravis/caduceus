@@ -59,6 +59,12 @@ tool_loop_guardrails:
   loop_caps:
     max_web_searches: 100
 
+# Hermes v1.0.4 installs plugin updates unattended by default. Caduceus pins
+# Mnemosyne in versions.env, so plugin versions change only when you update
+# them: `docker compose exec -u hermes hermes hermes plugins update <name>`.
+plugins:
+  auto_apply: false
+
 matrix:
   # In group rooms, answer only when @mentioned (DMs always get answers).
   require_mention: true

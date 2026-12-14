@@ -326,6 +326,20 @@ true`), which adds model calls in long sessions; set it to `false` to turn that
 off. A cron job whose delivery platform is not connected is now stopped before
 it calls a model. Mnemosyne stays at 0.7.7.
 
+Hermes v1.0.4 migrates the config to version 59 on first start; the state
+database stays at schema 35. The only change drops `voice.gpt_live.model:
+gpt-live-1`, a model OpenAI deprecated, so GPT-Live follows its new default.
+The v1.0.3 image still runs on the migrated config, so going back needs only
+the older image.
+Plugin updates are now applied unattended by default (`plugins.auto_apply`).
+The Caduceus starter config turns that off so plugin versions, Mnemosyne's
+included, only move when `versions.env` or you move them. An existing install
+keeps its own `config.yaml`, so set it in each profile yourself:
+`docker compose exec -u hermes hermes hermes -p <profile> config set
+plugins.auto_apply false` (leave out `-p` for the default profile). A goal now
+runs up to 250 turns before it pauses (`goals.max_turns`, was 20). Mnemosyne
+stays at 0.7.7.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached
