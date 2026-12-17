@@ -111,9 +111,11 @@ bin/check-integrations
 
 This searches through SearXNG, reads a static page and a script-rendered page
 through Iris, confirms Iris blocks a private address, and
-checks Mnemosyne storage and cross-session recall in a throwaway database. It fails if a
-configured integration fails; a public extraction fallback cannot hide a broken
-local reader.
+checks Mnemosyne storage and cross-session recall in a throwaway database. It
+also reads, without changing, the memory database of every profile that uses
+Mnemosyne, and fails if one is corrupt. A corrupt database does not stop Hermes:
+that profile just runs without memory. The check fails if a configured
+integration fails; a public extraction fallback cannot hide a broken local reader.
 
 Mnemosyne keeps its SQLite database in the `hermes-mnemosyne-data` volume,
 mounted at `/opt/data/mnemosyne`. Conversation turns and saved facts are stored

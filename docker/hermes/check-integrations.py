@@ -1,13 +1,14 @@
 """Exercise Hermes's configured local backends, without public-provider rescue.
 
-Mnemosyne checks write to a throwaway Hermes home, so the operator's memory
-database is never touched.
+The Mnemosyne store and recall check writes to a throwaway Hermes home. The
+database check only reads each profile's own memory database.
 """
 import asyncio
 import json
 import logging
 import os
 from pathlib import Path
+import sqlite3
 import sys
 import tempfile
 from urllib.parse import urlparse
@@ -21,9 +22,11 @@ if Path(sys.executable) != selected:
     os.execv(str(selected), [str(selected), __file__])
 
 from hermes_cli.config import get_env_value, load_config
+from hermes_cli.profiles import get_profile_dir, list_profile_names
 from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 from plugins.memory import load_memory_provider
 from tools import web_tools
+import yaml
 
 logging.basicConfig(level=logging.WARNING)
 
@@ -123,6 +126,70 @@ def check_memory():
             reset_hermes_home_override(override)
 
 
+MNEMOSYNE_TABLES = ("memories", "working_memory", "episodic_memory")
+
+
+def mnemosyne_databases():
+    """Yield (label, path) for the database of every profile that uses Mnemosyne.
+
+    The provider opens <profile home>/mnemosyne/data/mnemosyne.db, or a bank
+    under banks/ when profile isolation is on.
+    """
+    for name in list_profile_names():
+        home = get_profile_dir(name)
+        try:
+            config = yaml.safe_load((home / "config.yaml").read_text()) or {}
+        except FileNotFoundError:
+            continue
+        if (config.get("memory") or {}).get("provider") != "mnemosyne":
+            continue
+        data = home / "mnemosyne" / "data"
+        yield name, data / "mnemosyne.db"
+        for bank in sorted(data.glob("banks/*/mnemosyne.db")):
+            yield f"{name} (bank {bank.parent.name})", bank
+
+
+def inspect_mnemosyne_database(path):
+    wal = Path(f"{path}-wal")
+    # mode=rw never creates a missing file, and like Mnemosyne's own connection
+    # it removes the WAL files it created when it closes. With a WAL already
+    # present, open read-only so closing cannot checkpoint it into the database.
+    mode = "ro" if wal.exists() and wal.stat().st_size else "rw"
+    conn = sqlite3.connect(f"{path.as_uri()}?mode={mode}", uri=True, timeout=30)
+    try:
+        conn.execute("PRAGMA query_only=ON")
+        problems = [row[0] for row in conn.execute("PRAGMA quick_check(5)")]
+        require(problems == ["ok"], "integrity check failed: " + "; ".join(problems))
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        missing = [table for table in MNEMOSYNE_TABLES if table not in tables]
+        require(not missing, f"tables missing: {', '.join(missing)}")
+        counts = [conn.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0]
+                  for table in MNEMOSYNE_TABLES]
+        newest = conn.execute("SELECT max(timestamp) FROM working_memory").fetchone()[0]
+    finally:
+        conn.close()
+    return (f"{counts[0]} memories, {counts[1]} working, {counts[2]} episodic, "
+            f"newest {str(newest)[:10] if newest else 'none'}")
+
+
+def check_memory_databases():
+    passed, failed = [], []
+    for label, path in mnemosyne_databases():
+        if not path.exists():
+            passed.append(f"{label}: no database yet")
+            continue
+        try:
+            passed.append(f"{label}: {inspect_mnemosyne_database(path)}")
+        except (sqlite3.Error, RuntimeError) as error:
+            failed.append(f"{label}: {path}: {error}")
+    require(passed or failed, "no profile uses Mnemosyne")
+    require(not failed,
+            "Mnemosyne cannot open these databases, so their profiles run without memory. "
+            "Stop Hermes, restore each from a backup, and delete any -wal and -shm files "
+            "beside it:\n    " + "\n    ".join(failed))
+    return "\n    ".join(["every profile's memory database reads cleanly", *passed])
+
+
 def safe_error(error):
     text = str(error)
     for name, value in os.environ.items():
@@ -134,7 +201,8 @@ def safe_error(error):
 def main():
     web_tools._ensure_web_plugins_loaded()
     failures = 0
-    for name, check in (("SearXNG", check_search), ("Iris", check_extract), ("Mnemosyne", check_memory)):
+    for name, check in (("SearXNG", check_search), ("Iris", check_extract), ("Mnemosyne", check_memory),
+                        ("Mnemosyne databases", check_memory_databases)):
         print(f"Checking {name}...", flush=True)
         try:
             print(f"  PASS: {check()}", flush=True)

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Exercise the actual Hermes backends, including cross-session Mnemosyne recall.
-# Memory checks use a throwaway database and leave yours untouched.
+# The memory store and recall check uses a throwaway database; each profile's
+# own memory database is only read, to catch corruption.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
