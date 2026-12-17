@@ -340,6 +340,11 @@ plugins.auto_apply false` (leave out `-p` for the default profile). A goal now
 runs up to 250 turns before it pauses (`goals.max_turns`, was 20). Mnemosyne
 stays at 0.7.7.
 
+Hermes v1.0.6 (with v1.0.5) needs no migration: the config stays at version
+59 and the state database at schema 35, so going back needs only the older
+image. Plugin updates stay manual where `plugins.auto_apply: false` is set.
+Mnemosyne stays at 0.7.7.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached
