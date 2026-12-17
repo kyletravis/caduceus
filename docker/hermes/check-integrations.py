@@ -126,7 +126,10 @@ def check_memory():
             reset_hermes_home_override(override)
 
 
-MNEMOSYNE_TABLES = ("memories", "working_memory", "episodic_memory")
+# Every Mnemosyne database has these. The older `memories` table is counted when present.
+MNEMOSYNE_TABLES = ("working_memory", "episodic_memory")
+# The default profile's database volume, and named profiles' (move-profile-memory.py).
+MNEMOSYNE_VOLUMES = (Path("/opt/data/mnemosyne"), Path("/opt/profile-mnemosyne"))
 
 
 def mnemosyne_databases():
@@ -163,12 +166,13 @@ def inspect_mnemosyne_database(path):
         tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         missing = [table for table in MNEMOSYNE_TABLES if table not in tables]
         require(not missing, f"tables missing: {', '.join(missing)}")
-        counts = [conn.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0]
-                  for table in MNEMOSYNE_TABLES]
+        counts = {table: conn.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0]
+                  for table in ("memories", *MNEMOSYNE_TABLES) if table in tables}
         newest = conn.execute("SELECT max(timestamp) FROM working_memory").fetchone()[0]
     finally:
         conn.close()
-    return (f"{counts[0]} memories, {counts[1]} working, {counts[2]} episodic, "
+    memories = f"{counts['memories']} memories, " if "memories" in counts else ""
+    return (f"{memories}{counts['working_memory']} working, {counts['episodic_memory']} episodic, "
             f"newest {str(newest)[:10] if newest else 'none'}")
 
 
@@ -178,8 +182,10 @@ def check_memory_databases():
         if not path.exists():
             passed.append(f"{label}: no database yet")
             continue
+        place = "" if any(path.resolve().is_relative_to(volume) for volume in MNEMOSYNE_VOLUMES) \
+            else " (on the host bind mount; restart Hermes to move it into its volume)"
         try:
-            passed.append(f"{label}: {inspect_mnemosyne_database(path)}")
+            passed.append(f"{label}: {inspect_mnemosyne_database(path)}{place}")
         except (sqlite3.Error, RuntimeError) as error:
             failed.append(f"{label}: {path}: {error}")
     require(passed or failed, "no profile uses Mnemosyne")

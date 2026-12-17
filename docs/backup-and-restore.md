@@ -35,7 +35,7 @@ An archive is named `<project>-<UTC timestamp>.caduceus.tar`. It is a plain tar 
 | `docker-compose.yml`, `versions.env` | For reference. Restore does not write them back, because git tracks them. |
 | `hermes-data.tgz` | `HERMES_DATA_DIR` (default `data/hermes`): config, sessions, uploads, skills |
 | `vault.tgz` | `OBSIDIAN_VAULT_DIR`. Left out with `--no-vault`. |
-| `volumes/<name>.tgz` | Every named volume of the project (`hermes-dependencies`, `hermes-matrix-data`, `hermes-mnemosyne-data`, `obsidian-sync-config`, `searxng-valkey-data`) |
+| `volumes/<name>.tgz` | Every named volume of the project (`hermes-dependencies`, `hermes-matrix-data`, `hermes-mnemosyne-data`, `hermes-profile-mnemosyne-data`, `obsidian-sync-config`, `searxng-valkey-data`) |
 | `vendor/<repo>.commit`, `.patch`, `-untracked.tgz` | The commit each `vendor/` checkout is at, plus its local edits. `bin/setup` reclones without them. |
 | `images.tar.gz` | Only with `--with-images`: `docker save` of every image the project uses |
 | `manifest`, `SHA256SUMS` | What was captured, and checksums for every member |

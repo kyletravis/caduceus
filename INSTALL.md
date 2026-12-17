@@ -118,7 +118,15 @@ that profile just runs without memory. The check fails if a configured
 integration fails; a public extraction fallback cannot hide a broken local reader.
 
 Mnemosyne keeps its SQLite database in the `hermes-mnemosyne-data` volume,
-mounted at `/opt/data/mnemosyne`. Conversation turns and saved facts are stored
+mounted at `/opt/data/mnemosyne`. Each named profile has its own database, in
+the `hermes-profile-mnemosyne-data` volume at `/opt/profile-mnemosyne/<profile>`.
+Its `mnemosyne/data` folder under `data/hermes/profiles/<profile>` is a link
+there, and it shows as a broken link on the host. SQLite needs a volume because
+file locking on a host folder is unreliable on macOS and Windows. Each time the
+hermes container starts, it moves a profile's Mnemosyne data off the host folder
+into the volume. That covers a profile made while Hermes was running, and gives
+a `hermes profile create --clone-all` copy its own database instead of sharing
+the source's. Deleting a profile leaves its folder in the volume. Conversation turns and saved facts are stored
 as they happen, and the starter config makes them recallable from every session
 (`memory.mnemosyne.default_scope: global`). Recall matches by meaning, not only
 by shared words (`MNEMOSYNE_POLYPHONIC_RECALL=1`). Every 10 turns Mnemosyne consolidates working

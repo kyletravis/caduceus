@@ -32,6 +32,7 @@ volumes:
   hermes-matrix-data:
   hermes-dependencies:
   hermes-mnemosyne-data:
+  hermes-profile-mnemosyne-data:
   obsidian-sync-config:
 
 x-hermes-volumes: &hermes-volumes
@@ -44,6 +45,10 @@ x-hermes-volumes: &hermes-volumes
   # Mnemosyne's SQLite database and embedding model cache, kept off the bind
   # mount for the same reason.
   - hermes-mnemosyne-data:/opt/data/mnemosyne
+  # Each named profile's Mnemosyne data. move-profile-memory.py links
+  # /opt/data/profiles/<name>/mnemosyne/data here. Mounted outside /opt/data
+  # so Hermes never clones or exports it with a profile.
+  - hermes-profile-mnemosyne-data:/opt/profile-mnemosyne
   # Obsidian vault, read and written by Hermes's bundled obsidian skill and
   # kept in sync by the obsidian-sync service.
   - "${OBSIDIAN_VAULT_DIR:-./data/obsidian}:/opt/vault"
@@ -51,6 +56,9 @@ x-hermes-volumes: &hermes-volumes
   # s6-overlay runs this as root on every container start, before any Hermes
   # service, to clear a gateway control socket an earlier container left.
   - ./docker/hermes/clear-stale-control-socket.py:/etc/cont-init.d/00-caduceus-clear-stale-control-socket:ro
+  # Also at every start, before Hermes: move each named profile's Mnemosyne
+  # data off the bind mount into hermes-profile-mnemosyne-data.
+  - ./docker/hermes/move-profile-memory.py:/etc/cont-init.d/01-caduceus-move-profile-memory:ro
 
 x-host-gateway: &host-gateway
   extra_hosts:
