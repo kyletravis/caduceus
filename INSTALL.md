@@ -355,6 +355,17 @@ Hermes v1.0.6 (with v1.0.5) needs no migration: the config stays at version
 image. Plugin updates stay manual where `plugins.auto_apply: false` is set.
 Mnemosyne stays at 0.7.7.
 
+Hermes v1.0.7 needs no migration either: the config stays at version 59 and
+the state database at schema 35, with one column added on first start. Going
+back needs only the older image. On an existing install, the first `docker
+compose up -d` after the rebuild is expected to fail: `hermes-init` exits 1
+with `No module named 'mnemosyne'`, after `extras ['neutts'] are not supported
+by this Python/platform`. Run `docker compose up -d` again. The new image
+records an optional extra its own Python cannot install, so the first
+dependency refresh stops; the second start rebuilds the environment. It happens
+once, and a new install is not affected. The image now includes nearly all of
+Hermes's optional extras, so it is about 1 GB larger. Mnemosyne stays at 0.7.7.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached
