@@ -366,6 +366,20 @@ dependency refresh stops; the second start rebuilds the environment. It happens
 once, and a new install is not affected. The image now includes nearly all of
 Hermes's optional extras, so it is about 1 GB larger. Mnemosyne stays at 0.7.7.
 
+Hermes v1.0.8 migrates the config to version 60; the state database stays at
+schema 35. The default profile migrates on first start, other profiles the
+first time they are used. Going back needs only the older image: v1.0.7 runs on
+the migrated config. Language servers, which check code the agent writes, are
+now off by default (`lsp.enabled: false`, `lsp.install_strategy: manual`). An
+install that never set them loses them on upgrade. To keep them, run this for
+each profile after the first start (leave out `-p` for the default profile):
+`docker compose exec -u hermes hermes hermes -p <profile> config set
+lsp.enabled true`, and the same with `lsp.install_strategy auto` to let Hermes
+install a missing server. Set them after upgrading, not before: the migration
+turns old-default values off. The Caduceus patch now pins onnxruntime 1.32.0,
+the version Hermes v1.0.8 locks; the old pin made `hermes-init` fail on an
+existing install. Mnemosyne stays at 0.7.7.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached
