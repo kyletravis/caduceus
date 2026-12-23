@@ -1,0 +1,26 @@
+diff --git a/hermes_cli/auth_store_read.py b/hermes_cli/auth_store_read.py
+index 02a250f2aa5..7a4ebac2487 100644
+--- a/hermes_cli/auth_store_read.py
++++ b/hermes_cli/auth_store_read.py
+@@ -15,12 +15,19 @@ _READ_RETRY_DELAYS_S = (0.02, 0.04, 0.08, 0.1, 0.1, 0.1)
+ 
+ def read_store_text(path: Path) -> str:
+     """``path.read_text`` (``utf-8-sig``) that rides out a transient Windows sharing hold: the reader-side twin of
+-    ``utils.files.atomic_replace``'s rename retry. Any other error, and any error off Windows, raises at once."""
++    ``utils.files.atomic_replace``'s rename retry. It also rides out a file briefly unopenable mid-replace on a
++    Docker Desktop bind mount. Any other error, and a PermissionError off Windows, raises at once."""
+     for delay in _READ_RETRY_DELAYS_S:
+         try:
+             return path.read_text(encoding="utf-8-sig")
+         except PermissionError:
+             if os_family() != "win32":
+                 raise
+-            time.sleep(delay + random.SystemRandom().uniform(0, 0.5 * delay))  # jitter: concurrent readers decorrelate
++        except FileNotFoundError:
++            # Caduceus: on a Docker Desktop bind mount, ``open`` can miss a file that another process's
++            # ``os.replace`` is swapping in, while ``stat`` still finds it. A file ``stat`` cannot find
++            # either is really absent: raise at once.
++            if not path.exists():
++                raise
++        time.sleep(delay + random.SystemRandom().uniform(0, 0.5 * delay))  # jitter: concurrent readers decorrelate
+     return path.read_text(encoding="utf-8-sig")
