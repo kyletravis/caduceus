@@ -380,6 +380,21 @@ turns old-default values off. The Caduceus patch now pins onnxruntime 1.32.0,
 the version Hermes v1.0.8 locks; the old pin made `hermes-init` fail on an
 existing install. Mnemosyne stays at 0.7.7.
 
+Hermes v1.1.0 migrates the config to version 61; the state database stays at
+schema 35. The migration only drops a saved `voice.gpt_live.model:
+gpt-live-1.1`, the old default. Going back needs only the older image: v1.0.8
+runs on the migrated config. Language server settings made after v1.0.8 are
+kept. Two new defaults are worth a look. `display.prompt_suggestions` sends an
+extra request to the chat's own model after a reply in the CLI, TUI or desktop
+app (local model servers are skipped), and `cron.proactive` lets Hermes propose
+scheduled jobs by itself. To turn them off, run this for each profile (leave
+out `-p` for the default profile): `docker compose exec -u hermes hermes hermes
+-p <profile> config set display.prompt_suggestions false`, and the same with
+`cron.proactive false`. Hermes no longer installs or updates skills from
+skills.sh or ClawHub; skills already installed from them keep working.
+Mnemosyne stays at 0.7.7. A new install gets its `mnemosyne-memory` package at
+4.2.5, while an existing install keeps the version it has.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached
