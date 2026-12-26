@@ -395,6 +395,11 @@ skills.sh or ClawHub; skills already installed from them keep working.
 Mnemosyne stays at 0.7.7. A new install gets its `mnemosyne-memory` package at
 4.2.5, while an existing install keeps the version it has.
 
+Hermes v1.1.1 needs no migration: the config stays at version 61 and the state
+database at schema 35, so going back needs only the older image. It fixes
+sign-in for the Hermes Mobile apps, which failed against a v1.1.0 gateway.
+Mnemosyne stays at 0.7.7.
+
 Caduceus publishes the v1 Webapp on `WEBAPP_PORT` (localhost only; 9120 by
 default). `hermes-init` sets `webapp.host: 0.0.0.0` and `webapp.port: 9120` in
 `config.yaml`, because the gateway's default `127.0.0.1` cannot be reached

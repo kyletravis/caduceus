@@ -22,10 +22,10 @@ Upstream versions pinned as of December 24, 2026:
 
 | Project | Version |
 |---|---|
-| Hermes Agent | [v1.1.0](https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.0) |
+| Hermes Agent | [v1.1.1](https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.1) |
 | Mnemosyne | 0.7.7 ([7106311](https://github.com/mnemosyne-oss/mnemosyne/commit/7106311a95683cbb908b1f4f0f9f4df034aad50b), Hermes plugin catalog pin) |
 | Obsidian Headless | 0.0.14 (npm, pinned in `docker/obsidian-sync/Dockerfile`) |
-| SearXNG | [2026.12.23-83df62b08](https://hub.docker.com/r/searxng/searxng/tags?name=2026.12.23-83df62b08) (container build) |
+| SearXNG | [2026.12.25-9d6818d9a](https://hub.docker.com/r/searxng/searxng/tags?name=2026.12.25-9d6818d9a) (container build) |
 
 Mnemosyne is installed as a Hermes plugin from the plugin catalog, not cloned.
 Iris is part of this repository. SearXNG
